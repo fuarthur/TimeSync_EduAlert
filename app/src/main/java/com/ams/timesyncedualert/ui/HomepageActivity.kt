@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.ams.timesyncedualert.R
 import com.ams.timesyncedualert.model.Course
+import com.ams.timesyncedualert.model.courseAtPeriod
 import com.ams.timesyncedualert.utils.FileHandler
 import com.ams.timesyncedualert.utils.NotificationHelper
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -21,7 +22,8 @@ class HomepageActivity : AppCompatActivity() {
     private var currentPeriod: Int = 1
     private val context: Context = this
     private lateinit var timeTable: Map<String, List<Int>>
-    private lateinit var courseList: MutableList<Course>
+    private lateinit var courseList: List<Course>
+    private val nextCourse get() = courseList.courseAtPeriod(currentPeriod)
     private lateinit var bottomNavigation: BottomNavigationView
     private var timer: Timer? = null
     private val timePreset = 10 // Assuming this is a constant value
@@ -77,12 +79,9 @@ class HomepageActivity : AppCompatActivity() {
 
     private fun updateUI() {
         mCountdown.text = timeDiff().toString()
-        val n1Course = getNextCourseIfExist(currentPeriod)
-        val n2Course = getNextCourseIfExist(currentPeriod + 1)
-        val n3Course = getNextCourseIfExist(currentPeriod + 2)
-        setNextPeriodText(mNextPeriod1, n1Course)
-        setNextPeriodText(mNextPeriod2, n2Course)
-        setNextPeriodText(mNextPeriod3, n3Course)
+        setNextPeriodText(mNextPeriod1, nextCourse)
+        setNextPeriodText(mNextPeriod2, courseList.courseAtPeriod(currentPeriod + 1))
+        setNextPeriodText(mNextPeriod3, courseList.courseAtPeriod(currentPeriod + 2))
     }
 
     private fun setNextPeriodText(view: TextView, course: Course?) {
@@ -127,7 +126,7 @@ class HomepageActivity : AppCompatActivity() {
         val minute = calendar.get(Calendar.MINUTE)
 
         val currentTimeNum = hour * 60 + minute
-        if (getNextCourseIfExist(currentPeriod) == null) {
+        if (nextCourse == null) {
             return -1
         }
         val hourTime = timeTable[currentPeriod.toString()]!![0]
@@ -165,16 +164,11 @@ class HomepageActivity : AppCompatActivity() {
     }
 
     private fun sendNotification() {
-        val course = courseList.getOrNull(currentPeriod)
-        course?.let {
+        nextCourse?.let {
             val title = "${it.name} at room ${it.classroom}"
             val content = "Your class ${it.name} will begin in $timePreset minutes."
             NotificationHelper.sendNotification(context, title, content)
         }
-    }
-
-    private fun getNextCourseIfExist(tPeriod: Int): Course? {
-        return courseList.find { it.period == tPeriod }
     }
 
     private fun getTimeTableAndCourseList() {
