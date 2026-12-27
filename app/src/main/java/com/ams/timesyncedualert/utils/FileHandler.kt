@@ -6,9 +6,7 @@ import com.google.gson.reflect.TypeToken
 import java.nio.charset.Charset
 import com.ams.timesyncedualert.model.Course
 import com.ams.timesyncedualert.model.Setting
-import java.io.BufferedReader
 import java.io.File
-import java.io.InputStreamReader
 
 /**
  * Utility class for handling files related to courses and settings.
@@ -132,19 +130,9 @@ class FileHandler {
          * @param fileName The name of the JSON file to be read.
          * @return A map object with string keys and integer arrays as values. */
         fun readJsonFile(context: Context, fileName: String): Map<String, List<Int>> {
-            val inputStream = context.assets.open(fileName)
-            val reader = BufferedReader(InputStreamReader(inputStream))
-            val content = StringBuilder()
-
-            // 读取文件内容
-            var line: String?
-            while (reader.readLine().also { line = it } != null) {
-                content.append(line)
-            }
-
-            // 使用 Gson 解析 JSON 内容
+            val content = context.assets.open(fileName).bufferedReader().use { it.readText() }
             val type = object : TypeToken<Map<String, List<Int>>>() {}.type
-            return Gson().fromJson(content.toString(), type)
+            return Gson().fromJson(content, type)
         }
     }
 }

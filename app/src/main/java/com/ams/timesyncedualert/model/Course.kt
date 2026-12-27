@@ -6,3 +6,5 @@ data class Course(
     val weekDay: Int,
     val classroom: String
 )
+
+internal fun List<Course>.courseAtPeriod(period: Int): Course? = firstOrNull { it.period == period }
